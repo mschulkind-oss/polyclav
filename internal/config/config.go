@@ -48,6 +48,16 @@ type AudioConfig struct {
 	// quantum on Linux, the device's minimum buffer on macOS). Smaller =
 	// lower latency but higher CPU and more xrun risk.
 	LatencyFrames int `toml:"latency_frames"`
+	// LockMemory pins the process address space in RAM on Linux via
+	// mlockall(MCL_CURRENT|MCL_FUTURE) so the RT audio thread does not hit
+	// major page faults after swap pressure. Default true; no-op on
+	// non-Linux platforms.
+	LockMemory bool `toml:"lock_memory"`
+	// MemoryLockIdleMinutes unlocks pinned memory (munlockall) after this
+	// many minutes with no MIDI activity, and re-locks synchronously on the
+	// next MIDI event before pushing it to the RT audio thread. Default 30;
+	// 0 keeps memory locked permanently while running.
+	MemoryLockIdleMinutes int `toml:"memory_lock_idle_minutes"`
 }
 
 type SoundfontConfig struct {
@@ -249,6 +259,7 @@ const (
 func Defaults() *Config {
 	return &Config{
 		Soundfont: SoundfontConfig{Path: ""},
+		Audio:     AudioConfig{LockMemory: true, MemoryLockIdleMinutes: 30},
 		MIDI:      MIDIConfig{OrganExpression: OrganExpressionConfig{CC: 11, Min: 0, Max: 127}}, // no AllowDevices = no keyboard selected
 		Launchkey: LaunchkeyConfig{RestoreDAWLayout: true},
 		OSC: OSCConfig{
@@ -382,6 +393,9 @@ func Load(path string) (*Config, error) {
 	}
 	errs = append(errs, heartbeatConfigErrors(cfg, oscBlock)...)
 	errs = append(errs, launchkeyOrganConfigErrors(cfg)...)
+	if cfg.Audio.MemoryLockIdleMinutes < 0 {
+		errs = append(errs, fmt.Sprintf("audio.memory_lock_idle_minutes must be >= 0, got %d", cfg.Audio.MemoryLockIdleMinutes))
+	}
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("load config %q: invalid settings:\n  - %s",
 			path, strings.Join(errs, "\n  - "))

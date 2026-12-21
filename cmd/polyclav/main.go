@@ -293,8 +293,14 @@ func main() {
 	// carrying the raw and remapped velocity, throttled by noteGate to
 	// ~30 events/s. Extras are dropped, never queued — the monitor is a
 	// visualization, and it must never back-pressure the MIDI path.
+	var memLocker *audio.MemLocker
+	if cfg.Audio.LockMemory {
+		memLocker = audio.NewMemLocker(time.Duration(cfg.Audio.MemoryLockIdleMinutes)*time.Minute, logger)
+	}
+
 	noteGate := newRateGate(33 * time.Millisecond)
 	pushSynth := func(ev midi.Event) {
+		memLocker.Touch()
 		switch ev.Kind {
 		case midi.NoteOn:
 			// Raw velocity is captured BEFORE the curve so the monitor
@@ -369,6 +375,9 @@ func main() {
 			logger.Info("initial patch selected", "name", cur.Name, "soundfont", cur.Soundfont, "gain_db", cur.GainDB)
 		}
 	}
+
+	memLocker.Start(ctx)
+	defer memLocker.Close()
 
 	// The global [midi.velocity] spec lives in a mutable holder rather
 	// than being read off the boot-time cfg: the web UI's velocity save

@@ -93,6 +93,17 @@ path = "~/.local/share/polyclav/soundfonts/YDP-GrandPiano-SF2-20160804/YDP-Grand
 # frames, or the platform minimum, whichever is larger".
 latency_frames = 0
 
+# Lock audio memory in RAM on Linux via mlockall(MCL_CURRENT|MCL_FUTURE) so
+# swapped-out pages do not cause xruns/dropouts on the RT audio thread.
+# Logs a startup warning if RLIMIT_MEMLOCK prevents locking. No-op off Linux.
+lock_memory = true
+
+# Unlock pinned memory after this many minutes with no MIDI activity so idle
+# RAM can be reclaimed. Memory is re-locked synchronously on the next MIDI
+# event (first key after idle may have brief wake latency). Set to 0 to keep
+# memory locked permanently while running.
+memory_lock_idle_minutes = 30
+
 [midi]
 # ⚠ WHICH KEYBOARDS PLAY — this is an ALLOWLIST, and it starts EMPTY.
 # Until you name a device here, NOTHING sends notes and polyclav makes

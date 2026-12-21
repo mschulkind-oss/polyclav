@@ -652,6 +652,33 @@ func TestLaunchkeyModeRestoreDefaultsAndOptOut(t *testing.T) {
 	}
 }
 
+func TestAudioMemoryLockConfig(t *testing.T) {
+	def := mustLoadTOML(t, "")
+	if !def.Audio.LockMemory {
+		t.Error("audio.lock_memory must default to true")
+	}
+	if def.Audio.MemoryLockIdleMinutes != 30 {
+		t.Errorf("audio.memory_lock_idle_minutes default: got %d, want 30", def.Audio.MemoryLockIdleMinutes)
+	}
+
+	override := mustLoadTOML(t, "[audio]\nlock_memory = false\nmemory_lock_idle_minutes = 0\n")
+	if override.Audio.LockMemory {
+		t.Error("explicit lock_memory = false must override default")
+	}
+	if override.Audio.MemoryLockIdleMinutes != 0 {
+		t.Errorf("explicit memory_lock_idle_minutes = 0: got %d, want 0", override.Audio.MemoryLockIdleMinutes)
+	}
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.toml")
+	if err := os.WriteFile(path, []byte("[audio]\nmemory_lock_idle_minutes = -5\n"), 0o644); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "audio.memory_lock_idle_minutes must be >= 0") {
+		t.Fatalf("expected negative idle minutes error, got %v", err)
+	}
+}
+
 // --- [web] -----------------------------------------------------------------
 
 func TestWebDefaults(t *testing.T) {
