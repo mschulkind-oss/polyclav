@@ -47,7 +47,7 @@ lv2_raw = "0.2"
 # is out of scope for the v1 macOS port (macOS SynthBackend =
 # Oxi/Sfizz/Native), and lib.rs keeps its non-Linux CLAP FFI stubs for it.
 [target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
-clack-host = "0.1"
+clack-host = "0.2"
 clap-sys = "0.5"
 
 # --- macOS and Windows: cpal output --------------------------------------
