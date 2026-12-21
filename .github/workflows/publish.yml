@@ -54,9 +54,17 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build (no leading v); dry-run, does not publish"
+        description: "Version to build (no leading v); dry-run when request_run_id is empty"
         required: false
         default: "0.0.0.dev0"
+      sha:
+        description: "Optional full commit SHA proven by release-request.yml"
+        required: false
+        default: ""
+      request_run_id:
+        description: "Set by release.yml for a real release publish; omit for dry-run"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -149,11 +157,11 @@ jobs:
         # Only on a real release -- workflow_dispatch dry runs have no
         # release to attach to. This is what the formula's on_linux url
         # points at.
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.request_run_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
+          gh release upload "${{ github.event_name == 'release' && github.event.release.tag_name || format('v{0}', inputs.version) }}" \
             dist/polyclav-linux-x86_64.tar.gz \
             --repo "${{ github.repository }}" --clobber
 
@@ -161,7 +169,7 @@ jobs:
         # For update-homebrew-tap below -- avoids re-fetching the asset it
         # just uploaded (and needing the release to be fully consistent
         # yet) when this job already has the exact bytes in hand.
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.request_run_id != ''
         uses: actions/upload-artifact@v7
         with:
           name: polyclav-linux-tarball
@@ -246,11 +254,11 @@ jobs:
         # Only on a real release -- workflow_dispatch dry runs have no
         # release to attach to. This is what the Homebrew formula's `url`
         # points at.
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.request_run_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
+          gh release upload "${{ github.event_name == 'release' && github.event.release.tag_name || format('v{0}', inputs.version) }}" \
             dist/polyclav-macos-arm64.tar.gz \
             --repo "${{ github.repository }}" --clobber
 
@@ -258,7 +266,7 @@ jobs:
         # For update-homebrew-tap below -- avoids re-fetching the asset it
         # just uploaded (and needing the release to be fully consistent
         # yet) when this job already has the exact bytes in hand.
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.request_run_id != ''
         uses: actions/upload-artifact@v7
         with:
           name: polyclav-macos-tarball
@@ -370,11 +378,11 @@ jobs:
       - name: Upload the zip as a release asset
         # Only on a real release -- workflow_dispatch dry runs have no
         # release to attach to.
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.request_run_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
+          gh release upload "${{ github.event_name == 'release' && github.event.release.tag_name || format('v{0}', inputs.version) }}" \
             dist/polyclav-windows-x86_64.zip \
             --repo "${{ github.repository }}" --clobber
 
@@ -389,7 +397,7 @@ jobs:
     # push-capable token already wired up is that this doesn't need a human
     # in the loop for a plain version+sha256 bump.
     needs: [build-linux, build-macos]
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.request_run_id != ''
     runs-on: ubuntu-latest
     steps:
       - name: Download binary archives
@@ -515,7 +523,7 @@ jobs:
     # GitHub environment, so this job must declare it — the OIDC claim must
     # match (repo mschulkind-oss/polyclav, workflow publish.yml, environment pypi).
     needs: [build-linux, build-macos]
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.request_run_id != ''
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
