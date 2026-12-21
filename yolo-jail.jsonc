@@ -86,10 +86,5 @@
   // invalidates the other. `.cargo`/`.rustup` stay shared on purpose: they are
   // download caches, and sharing them costs nothing once `target/` is per-side
   // (first launch after this change rebuilds once per side, then both stay warm).
-  "per_side_paths": ["target", ".gocache"],
-
-  // Machine-specific overrides (mounts, etc.) live in yolo-jail.local.jsonc,
-  // swept into swarf/ (gitignored, not portable across machines) rather than
-  // committed here.
-  "include_if_found": ["yolo-jail.local.jsonc"]
+  "per_side_paths": ["target", ".gocache"]
 }
