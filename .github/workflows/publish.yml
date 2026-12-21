@@ -74,9 +74,9 @@ jobs:
       # Go's cgo rejects unknown pkg-config flags unless allowlisted.
       CGO_CFLAGS_ALLOW: "-fno-strict-aliasing|-fno-strict-overflow"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
@@ -134,7 +134,7 @@ jobs:
             --readme README.md --output-dir wheelhouse --exec-wrapper
 
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: polyclav-wheel-linux
           path: wheelhouse/*.whl
@@ -162,7 +162,7 @@ jobs:
         # just uploaded (and needing the release to be fully consistent
         # yet) when this job already has the exact bytes in hand.
         if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: polyclav-linux-tarball
           path: dist/polyclav-linux-x86_64.tar.gz
@@ -181,9 +181,9 @@ jobs:
       CGO_ENABLED: "1"
       GOFLAGS: "-mod=mod"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
@@ -231,7 +231,7 @@ jobs:
             --readme README.md --output-dir wheelhouse
 
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: polyclav-wheel-macos
           path: wheelhouse/*.whl
@@ -259,7 +259,7 @@ jobs:
         # just uploaded (and needing the release to be fully consistent
         # yet) when this job already has the exact bytes in hand.
         if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: polyclav-macos-tarball
           path: dist/polyclav-macos-arm64.tar.gz
@@ -281,9 +281,9 @@ jobs:
         # same shell shape as build-linux/build-macos.
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
@@ -362,7 +362,7 @@ jobs:
         run: Compress-Archive -Path dist/polyclav.exe,dist/polyclav-components.exe -DestinationPath dist/polyclav-windows-x86_64.zip
 
       - name: Upload the zip as a build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: polyclav-windows-zip
           path: dist/polyclav-windows-x86_64.zip
@@ -394,7 +394,7 @@ jobs:
     steps:
       - name: Download binary archives
         # both release tarballs: polyclav-macos-tarball/, polyclav-linux-tarball/
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: polyclav-*-tarball
           path: dist
@@ -409,7 +409,7 @@ jobs:
           echo "linux_url=https://github.com/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/polyclav-linux-x86_64.tar.gz" >> "$GITHUB_OUTPUT"
 
       - name: Checkout homebrew-tap
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: mschulkind-oss/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
@@ -521,11 +521,11 @@ jobs:
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: polyclav-wheel-linux
           path: wheelhouse
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: polyclav-wheel-macos
           path: wheelhouse
