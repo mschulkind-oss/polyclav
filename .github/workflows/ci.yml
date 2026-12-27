@@ -86,7 +86,7 @@ jobs:
           git fetch --quiet --no-tags origin main
           git merge-base --is-ancestor "$SHA" FETCH_HEAD
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11
 
